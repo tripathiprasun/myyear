@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block main %}
+<h1>{{ kind|title }}</h1><p><a href="{% url 'new' kind %}">Add new</a></p>
+{% for i in items %}<div class="card"><a href="{% url 'edit' kind i.id %}">{% firstof i.title i.name %}</a>
+{% if kind == "goals" %}<br><small>{{ i.get_term_display }}, {% if i.done %}completed{% else %}pending{% endif %}{% if i.deadline %}, due {{ i.deadline|date:"F j, Y" }}{% endif %}</small><br><progress max="100" value="{{ i.progress }}"></progress> {{ i.progress }}%{% endif %}
+{% if kind == "activities" and not i.active %}(disabled){% endif %}</div>{% empty %}<p>Nothing here yet.</p>{% endfor %}
+{% endblock %}

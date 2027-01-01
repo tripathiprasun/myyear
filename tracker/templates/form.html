@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block main %}
+<h1>{% if item %}Edit{% else %}Add to{% endif %} {{ kind }}</h1>
+<form method="post" class="card">{% csrf_token %}{{ form.as_p }}<button>Save</button></form>
+{% if item %}<details><summary>Remove this</summary><form method="post" action="{% url 'delete' kind item.id %}">{% csrf_token %}<button>Yes, remove</button></form></details>{% endif %}
+{% endblock %}

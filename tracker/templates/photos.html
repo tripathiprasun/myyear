@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block main %}<h1>Photos</h1>
+<p class="pills"><a href="?tag=physique">Physique</a><a href="?tag=other">Other</a></p>
+{% if pair %}<h2>Then and now</h2><div class="pair">{% for label, p in pair %}<figure><img src="{% url 'photo' p.id %}" alt="{{ label }}"><figcaption>{{ label }}: {{ p.date|date:"F j, Y" }}. {{ p.caption }}</figcaption></figure>{% endfor %}</div><h2>Timeline</h2>{% endif %}
+<div class="shots">{% for p in items %}<figure><a href="{% url 'day' p.date|date:'Y-m-d' %}"><img src="{% url 'photo' p.id %}" alt="{{ p.caption|default:p.tag }}" loading="lazy"></a><figcaption>{{ p.date|date:"F j, Y" }}. {{ p.caption }}</figcaption></figure>{% empty %}<p>No photos yet. Open a day and add one.</p>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block main %}
+<h1>Dashboard</h1>
+<form class="card">Year <input type="number" name="year" value="{{ year }}"> Month <select name="month"><option value="">All</option>{% for v, n in months %}<option value="{{ v }}" {% if v == month %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+Activity <select name="activity"><option value="">All</option>{% for a in activities %}<option value="{{ a.id }}" {% if a.id|stringformat:"s" == activity %}selected{% endif %}>{{ a.name }}</option>{% endfor %}</select>
+From <input type="date" name="from"> To <input type="date" name="to"> <button>Apply</button></form>
+<p>Showing {{ start|date:"F j, Y" }} to {{ end|date:"F j, Y" }}</p>
+<div class="stats">{% for label, v in cards %}<div class="card"><small>{{ label }}</small><br><big>{{ v }}</big></div>{% endfor %}</div>
+{% for title, rows in charts %}<h2>{{ title }}</h2><div class="card scroll">{% for label, pct in rows %}<div class="bar"><span>{{ label }}</span><i><b style="width:{{ pct }}%"></b></i><span>{{ pct }}%</span></div>{% empty %}Nothing recorded in this range yet.{% endfor %}</div>{% endfor %}
+{% endblock %}

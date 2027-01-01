@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block main %}
+<h1>Backups and export</h1>
+<div class="card"><form method="post">{% csrf_token %}<button>Back up now</button></form>
+<form method="post" action="{% url 'download' %}">{% csrf_token %}<button>Download backup</button></form>
+<p><a href="/export/entries/">Daily records (CSV)</a> <a href="/export/journal/">Journal (CSV)</a> <a href="/export/json/">Everything (JSON)</a></p></div>
+<h2>Restore</h2><form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}<input type="file" name="file" accept=".sqlite3" required>
+<p><label><input type="checkbox" name="confirm" required> Replace all my current data with this file</label></p><button>Restore</button></form>
+<h2>In the backups folder</h2>{% for f in files %}<div>{{ f }}</div>{% empty %}<p>None yet.</p>{% endfor %}
+{% endblock %}

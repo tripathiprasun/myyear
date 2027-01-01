@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block main %}
+<h1>{{ year }}</h1>
+<p class="pills"><a href="?year={{ year|add:-1 }}">Previous year</a><a href="?year={{ year|add:1 }}">Next year</a></p>
+<p class="legend"><i class="l0"></i>0% <i class="l1"></i>1–39% <i class="l2"></i>40–69% <i class="l3"></i>70–99% <i class="l4"></i>100% <i class="pending"></i>Pending <i class="grey"></i>No record</p>
+<p>{% for m, w in months %}<a href="#m{{ m.month }}">{{ m|date:"M" }}</a> {% endfor %}</p>
+<div class="months">{% for m, weeks in months %}<section class="card" id="m{{ m.month }}"><h2>{{ m|date:"F" }}</h2><div class="cal"><small>Mo</small><small>Tu</small><small>We</small><small>Th</small><small>Fr</small><small>Sa</small><small>Su</small>
+{% for w in weeks %}{% for c in w %}{% if c %}<a href="{% url 'day' c.date|date:'Y-m-d' %}" title="{{ c.date|date:'F j, Y' }}: {% if c.cls == 'future' %}upcoming{% else %}{{ c.pct }}% done{% endif %}" class="{{ c.cls }}{% if c.date == today %} now{% endif %}">{{ c.date.day }}</a>{% else %}<span></span>{% endif %}{% endfor %}{% endfor %}</div></section>{% endfor %}</div>
+{% endblock %}

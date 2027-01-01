@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block main %}
+<h1>History</h1>
+<form class="card"><input type="search" name="q" value="{{ q }}" placeholder="Search journal, notes, goals, details">
+Month <input type="month" name="month" value="{{ month }}"> <select name="status" aria-label="Status"><option value="">All states</option><option value="M" {% if status == "M" %}selected{% endif %}>Missed</option><option value="C" {% if status == "C" %}selected{% endif %}>Completed</option></select>
+Go to date <input type="date" name="date"> <button>Search</button></form>
+{% for r in records %}<article class="card"><header class="hero small"><div class="ring {{ r.score.0 }}" style="--p:{{ r.score.1 }}"><b>{{ r.score.1 }}%</b></div><h2><a href="{% url 'day' r.date|date:'Y-m-d' %}">{{ r.date|date:"l, F j, Y" }}</a></h2></header>
+<p class="chips">{% for e in r.entries %}<span class="s{{ e.status }}" title="{{ e.get_status_display }}">{% if e.status == "C" %}✓{% elif e.status == "M" or e.status == "A" %}✗{% else %}○{% endif %} {{ e.activity.name }}{% if e.details %}: {{ e.details }}{% endif %}</span>{% endfor %}</p>
+{% for l, t in r.journal %}<h3>{{ l }}</h3><p>{{ t|linebreaksbr }}</p>{% endfor %}
+<div class="shots">{% for p in r.photos %}<a href="{% url 'photo' p.id %}"><img src="{% url 'photo' p.id %}" alt="{{ p.caption|default:p.tag }}" loading="lazy"></a>{% endfor %}</div></article>{% empty %}<p>No matching days.</p>{% endfor %}
+{% if q %}<h2>Notes and goals</h2>{% for n in notes %}<p><a href="/notes/{{ n.id }}/">{{ n.title }}</a></p>{% endfor %}{% for g in goals %}<p><a href="/goals/{{ g.id }}/">{{ g.title }}</a></p>{% endfor %}{% endif %}
+<h2>Corrections</h2>{% for c in fixes %}<div><a href="{% url 'day' c.entry.date|date:'Y-m-d' %}">{{ c.entry.date|date:"F j, Y" }}</a>: {{ c.entry.activity.name }}, {{ c.get_old_display }} to {{ c.get_new_display }} on {{ c.at|date:"F j" }}. {{ c.reason }}</div>{% empty %}<p>None.</p>{% endfor %}
+{% endblock %}

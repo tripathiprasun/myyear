@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block main %}
+<header class="hero"><div class="ring {{ score.0 }}" style="--p:{{ score.1 }}"><b>{{ score.1 }}%</b></div>
+<div><h1>{{ d|date:"F j, Y" }}</h1><p>{{ d|date:"l" }}{% if not future %}, {{ done }} of {{ total }} done{% endif %}</p>
+<p class="pills"><a href="{% url 'day' prev|date:'Y-m-d' %}">Previous day</a><a href="{% url 'day' next|date:'Y-m-d' %}">Next day</a><a href="/">Today</a></p></div></header>
+{% if future %}<p>This day hasn’t happened yet. You can write plans below.</p>{% else %}
+<form method="post" class="card">{% csrf_token %}<button hidden></button>
+{% for e in entries %}<div class="row s{{ e.status }}"><b>{{ e.activity.name }}</b>
+<span><button name="set" value="{{ e.activity_id }}:C" class="{% if e.status == 'C' %}green{% endif %}">✓ Done</button>
+<button name="set" value="{{ e.activity_id }}:M" class="{% if e.status == 'M' or e.status == 'A' %}red{% endif %}">✗ Missed</button>
+<button name="set" value="{{ e.activity_id }}:N" class="{% if e.status == 'N' %}grey{% endif %}">○ N/A</button></span>
+<small>{{ e.get_status_display }}{% if e.original and e.original != e.status %}, originally {{ e.get_original_display }}{% endif %}</small>
+<input name="details{{ e.activity_id }}" value="{{ e.details }}" placeholder="Details or reason" aria-label="Details for {{ e.activity.name }}"></div>
+{% empty %}<p><a href="/activities/new/">Add an activity</a></p>{% endfor %}
+<button>Save details</button>
+{% if d < today %}<small>This is a past day: type the reason first, then choose a state. The change is logged.</small>{% endif %}</form>{% endif %}
+{% for g in goals %}<p>Goal for {{ g.activity.name }}: <a href="/goals/{{ g.id }}/">{{ g.title }}</a> ({{ g.progress }}%)</p>{% endfor %}
+{% if history %}<h2>Correction history</h2>{% for c in history %}<p>{{ c.at|date:"F j, Y, H:i" }}: {{ c.entry.activity.name }} changed from {{ c.get_old_display }} to {{ c.get_new_display }}. {{ c.reason }}</p>{% endfor %}{% endif %}
+{% if not future %}<h2>Photos</h2><div class="shots">{% for p in photos %}<figure><a href="{% url 'photo' p.id %}"><img src="{% url 'photo' p.id %}" alt="{{ p.caption|default:p.tag }}" loading="lazy"></a><figcaption>{{ p.tag|title }}. {{ p.caption }}<form method="post" action="{% url 'delete_photo' p.id %}">{% csrf_token %}<details><summary>Remove</summary><button>Delete photo</button></details></form></figcaption></figure>{% endfor %}</div>
+<form method="post" action="{% url 'add_photo' d|date:'Y-m-d' %}" enctype="multipart/form-data" class="card" data-photo>{% csrf_token %}<input type="file" name="image" accept="image/jpeg,image/png,image/webp" required> <select name="tag" aria-label="Photo type"><option value="physique">Physique</option><option value="other">Other</option></select> <input name="caption" placeholder="Caption, e.g. weight or pose" maxlength="200"> <button>Add photo</button></form>{% endif %}
+<h2>Journal</h2><form method="post">{% csrf_token %}
+{% for f in form %}<details {% if f.value %}open{% endif %}><summary>{{ f.label }}</summary>{{ f }}</details>{% endfor %}
+<p><button name="journal_save">Save journal</button></p></form>
+{% endblock %}
